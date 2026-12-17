@@ -48,7 +48,7 @@ export const photos = {
     width: 4032,
     height: 3024,
     alt: "Aerial view of the villa and its tiled path, with green fields and trees around and a neighbouring building in the foreground",
-    focus: "50% 60%",
+    focus: "50% 32%",
   },
   "exterior-night-lamp": {
     file: "dsc3343",

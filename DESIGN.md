@@ -2,16 +2,14 @@
 
 Read alongside `CLAUDE.md` and `BRIEF.md`. This file governs every visual decision. Where it and a personal preference disagree, this file wins.
 
-**Direction:** Orchard & bone.
+**Direction:** Orchard & bone, revised twice on 17 Dec 2026 to look less templated. Same palette; the structure follows a "place" page: a photo with nothing on it, then the words, then where it is, then what it costs.
 **Feeling:** a warm family house in a Konkan orchard — not a boutique resort, not a luxury rental.
 
 ---
 
 ## The thesis
 
-Every villa site in Dapoli leads with a pool photo. We lead with **the ground** — 150 metres of open space, uncropped, horizon running edge to edge. It's the one thing no competitor can show, and it says "bring everyone" before a single word is read.
-
-The pool is the second beat, not the first.
+Most villa sites lead with a pool photo. We lead with the place: the house standing in its own fields, seen from above, with nothing written on it. The ground (about 150m of open space) gets its own full-width photo further down, and the pool is the next beat after that.
 
 ## Materials
 
@@ -59,9 +57,10 @@ On the dark grounds, the only text colours that pass are `--bone` (7.76 on `--ca
 
 ## Type
 
-- **Display: Fraunces** (variable). Set `wght` 500–700, `SOFT` 40, `WONK` 1 at large sizes. It has warmth and a little wobble — that's the point. Restraint: headings only, never body copy.
+- **Display: Fraunces** (variable). `wght` 500–600, `SOFT` 0, `WONK` 0, optical size left on auto. The wonky, soft cut was dropped in the 17 Dec revision: it is the typeface most often seen on generated "boutique" sites. Headings only, never body copy.
 - **Body: Karla.** Humanist grotesque, slightly quirky, highly legible on cheap Android screens.
 - Both via `next/font/google`, self-hosted, `display: 'swap'`.
+- The village name on Home and the footer address are the only type set at display size (`clamp(48px, 7vw, 104px)`).
 - **If Marathi is added later:** Noto Serif Devanagari for display, Mukta for body. Leave line-height headroom now.
 
 Scale — fluid, `clamp()`, mobile-first:
@@ -70,54 +69,65 @@ Scale — fluid, `clamp()`, mobile-first:
 --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.9rem)
 --step-0:  clamp(1rem, 0.95rem + 0.25vw, 1.125rem)
 --step-1:  clamp(1.35rem, 1.2rem + 0.7vw, 1.75rem)
---step-2:  clamp(1.8rem, 1.5rem + 1.4vw, 2.75rem)
---step-3:  clamp(2.4rem, 1.9rem + 2.4vw, 4.25rem)
+--step-2:  clamp(1.6rem, 1.4rem + 1vw, 2.25rem)
+--step-3:  clamp(2rem, 1.6rem + 2vw, 3.25rem)
 ```
 
 Body copy maxes at ~68 characters. Headings sit tight (`line-height: 1.05`), body loose (`1.6`).
 
-## The signature: a continuous horizon
+## Photo first
 
-Every page opens with a wide landscape band, and **the horizon sits at the same height on all eight pages** — 62% down the band. Moving between pages feels like walking the property rather than clicking through a brochure.
+Every page opens with one real photo, full width, with nothing on it (`PageHero`): no chips, no scrim, no caption. Below it the h1 sits on the left and one short sentence plus one button on the right (stacked on phones). Photo is 4:3 below 768px, then `min(480px, 56vw)` tall.
 
-Ratios: **16:9 below 768px, 21:9 at and above it.** Note that `aspect-ratio` is width/height, so a smaller ratio makes the band *deeper* — 4:3 on a 360px phone is 270px tall against 16:9's 203px. The band must stay under roughly a third of the first screen, otherwise the page title drops below the fold and the rule below breaks.
+Facts go in that sentence, built from `content/property.ts`, and each fact appears once on a page.
 
-Rules: full-bleed, never letterboxed with rounded corners, never overlaid with a scrim heavy enough to grey the sky. Page titles sit _below_ the band, on bone, not floated over the image — which only works if the title is actually visible without scrolling. Cheap to build, impossible to mistake for a template.
+Photos sit in five compositions only: full-bleed, a pair of unequal width, an offset trio, tall beside small, and the gallery wall. Never a box round a picture and a second box round the section.
 
-**Key-fact plaques.** A band may carry up to three short plaques of the page's key numbers (sleeps, pool size, drive times). Solid bone, 1px hairline, square-cornered — not pills, not glass, and still no scrim. On phones they sit in a row directly under the photo so the picture stays clear; from 768px up they stack in a column on the right of the photo, vertically centred, on the content edge. Strings are built from `content/property.ts` by the page and passed to `HorizonBand`. The page title stays below the band regardless.
+## Home order
+
+1. Photo hero, h1, one sentence, **Send an enquiry**.
+2. **Find us** (always screen two): the village set large as the page's one display-type moment, then a panel on `--bone-deep` with the address, phone, directions button and check-in/out, drive times and beach as rows, beside a photo.
+3. **Rates**: tall photo beside rate rows (name left, price right, tabular figures), extras below.
+4. **The ground**: one full-bleed photo.
+5. **Pool and rooms**: offset trio, short text, the one real Google review.
+6. Close band in `--canopy`: "Ask for your dates", callback line, inverted button.
+7. Footer: the address set large, phone and WhatsApp, nav row.
 
 ## Layout
 
-- One column on mobile. Two at `≥768px`, never more.
-- Generous vertical rhythm: sections breathe at `clamp(4rem, 10vw, 8rem)`.
-- `border-radius: 2px` — almost square. This is cut stone and plaster, not a rounded app card.
-- Borders over shadows. A 1px `--canopy` hairline at 20% opacity beats a drop shadow every time.
-- Alternate `--bone` and `--bone-deep` between sections. Never a white section.
-- Content max-width `1180px`.
+- One column on mobile. Two at `>=768px`, never more.
+- Sections at `clamp(3rem, 7vw, 5.5rem)`, divided by a hairline rule. One ground (`--bone`); the visit panel and the close band are the only fills.
+- Inner pages use `.split` (noun heading left, text right), `.rows` (label left, value right, rule between) and `.plain-list`. No cards, no stat tiles, no left-bar lists.
+- Headings are plain nouns ("The ground", "Getting here"), not claims. No small-caps eyebrow.
+- `border-radius: 2px`. Borders over shadows. Content max-width `1180px`.
+- The visit panel lays out by container width, not viewport width, so the rows never wrap at 768-1100px.
+- Testimonials render only when `testimonials` in `content/property.ts` has real, verbatim entries. No placeholder box.
+- Phone bar (Call / WhatsApp / Enquire) is phones only; buttons are 15px with icons dropped under 360px so labels never clip.
 
 ## Motion
 
-Alive, not flashy. The site should feel like a place with weather in it, but nothing may shout, and nothing may get in the way of reading.
+Small, fast, and only where it tells the visitor something.
 
-**Page load.** The horizon band settles by 4px over 600ms, then the heading. The hero photo drifts from a slight zoom to rest over 18s.
-
-**Scroll.** Content below the fold eases in as it arrives: a 12px rise and fade over 550ms, lists and grids staggered 80ms apiece (capped at five). Done by `ScrollReveal.tsx`, which only hides what starts below the fold, so nothing flashes and nothing is ever stranded.
-
-**Hover and press.** 150-250ms.
-- Links: underline thickens. Desktop nav: a laterite underline draws in from the left; the current page keeps it.
-- Buttons: colour change, a 1px press-down on `:active`. Trailing arrows slide 3px.
-- Fact cards: the hairline darkens and the icon tips slightly. Cards are not lifted, because most of them are not links.
-- Picture tiles that are links: the photo zooms 5% inside a fixed frame over 700ms.
-
-**Small signals.** Focus on a form field adds a soft alphonso halo. Sending shows a spinner; success draws a tick. The pool heading carries a slow water line in `--pool`. The sticky enquiry button gives one quiet ring every few seconds.
-
-**Mobile nav drawer.** Slides in from the right over 220ms ease-out with the backdrop fading alongside; its links then arrive one after another.
-
-**Rules that don't bend.**
-- `transform` and `opacity` only, so a mid-range Android phone keeps 60fps. (The ripple and the form halo are the two tiny exceptions.)
+**Rules**
+- Strong ease-out `--ease-out` (`cubic-bezier(0.23, 1, 0.32, 1)`) everywhere. No `ease-in`. UI under 300ms.
+- `transform` and `opacity` only (the develop moment also uses `filter`).
 - Nothing hides content when JavaScript is off.
-- `prefers-reduced-motion`: everything is instant and reveals are skipped entirely.
-- Still banned: parallax, animated counters, autoplaying carousels, anything that loops loudly.
+- `prefers-reduced-motion`: everything is instant and static.
+- Banned: parallax, animated counters, autoplaying carousels, anything that loops, scroll fade-ups on every block.
+
+**The hover layer (pointer devices)**
+- Linked photos zoom to 1.03 inside their frame (400ms in, 600ms out).
+- Buttons step on hover and press to `scale(0.97)` on `:active`, 160ms.
+- Link underlines thicken; arrows move 3px, 150ms.
+
+**On load**
+- The hero photo and the h1 enter once (the sentence 140ms after the h1).
+
+**The one dealt moment**
+- Home: the full-bleed ground photo "develops" (from desaturated to full colour over 1.6s) the first time it reaches 35% of the viewport. `DevelopOnView` only arms it if motion is allowed, the browser has `IntersectionObserver` and the photo starts below the fold. Otherwise the photo is simply there.
+- Scrolling moves nothing else.
+
+**Also kept:** mobile menu drawer (240ms, `--ease-out`), form focus halo, spinner and tick on send, smooth scroll for in-page jumps.
 
 ## Icons
 
@@ -141,18 +151,18 @@ Buttons say what happens: "Send enquiry," then a confirmation that says "Enquiry
 
 ## Do not build the default AI villa site
 
-The pattern to avoid, because it's the strongest pull: cream background near `#F4F1EA`, high-contrast serif display, terracotta accent near `#D97757`, rounded cards, three-column icon grid of amenities, gradient CTA.
+Tells to check before calling a page done:
 
-Bone sits close to that cream, so the differentiation has to be carried elsewhere, deliberately. Four things hold this direction apart:
+1. A heading over a grid of identical boxes. Use text beside a photo instead.
+2. The same fact twice on one page (a stat strip that repeats the opening sentence).
+3. Icon chips floating over a photo; icon plus small-caps label tiles.
+4. Alternating background stripes, scroll fade-ups, pulsing buttons.
+5. Claim headings ("What makes it different") and a lede under every heading.
+6. Copy with em-dash asides, lists of three, "X. Y." headings, stat strips, or words like *honest, quiet, simply, thoughtfully*. Write sentences with numbers in them.
+7. An empty "no reviews yet" box.
+8. Comparisons with other villas or resorts that we cannot prove.
 
-1. **Green is primary, red is a minor accent** — the default is red-led
-2. **Square corners** — 2px, not 12px
-3. **Full-bleed horizon hero** — not a rounded card with text floated over it
-4. **Amenities as a typographic list** — not a three-column icon grid (icons elsewhere are fine, see Icons)
-
-If any one of those slips, the whole thing collapses into the template. Check all four before calling a page done.
-
-Also banned: icon grids and icons for amenities (write the words), icons inside circles or tiles, pill-shaped badges, glassmorphism, animated counters, autoplaying testimonial carousels.
+Also banned: icon grids for amenities, icons in circles or tiles, pill badges, glassmorphism, gradients, animated counters, autoplaying carousels.
 
 ## Quality floor
 
@@ -169,7 +179,7 @@ Non-negotiable, and not worth announcing in the UI:
 
 1. `app/globals.css` — all tokens as custom properties, plus the type scale
 2. `next/font` setup for Fraunces and Karla
-3. **`/styleguide`** — a throwaway route showing every swatch, the full type scale, buttons, links, focus states, and the horizon band placeholder
+3. **`/styleguide`** — a throwaway route showing every swatch, the full type scale, buttons, links, focus states, and the page photo placeholder
 
 Review the styleguide on a phone before building anything else. Two failure modes to check for: has laterite crept back into a leading role, and does the type read as a family house rather than a boutique hotel. Both are cheap to fix here and expensive across eight built pages.
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata, pages } from "@/content/property";
 import type { PhotoId } from "@/content/photos";
-import HorizonBand from "../components/HorizonBand";
+import PageHero from "../components/PageHero";
 import Photo from "../components/Photo";
 
 /**
@@ -79,51 +79,28 @@ function PhotoTile({ caption, photo }: Shot) {
       </div>
     );
   }
+  // The photo's alt text (content/photos.ts) says what is in the frame.
   return (
-    <figure style={{ margin: 0 }}>
-      <div
-        className="zoom-frame"
-        style={{
-          position: "relative",
-          aspectRatio: "4 / 3",
-          overflow: "hidden",
-          borderRadius: "var(--radius)",
-        }}
-      >
-        <Photo id={photo} sizes="(min-width: 640px) 50vw, 100vw" />
-      </div>
-      <figcaption className="muted text-fine mt-2">{caption}</figcaption>
-    </figure>
+    <div className="frame zoom-frame" style={{ aspectRatio: "4 / 3" }}>
+      <Photo id={photo} sizes="(min-width: 640px) 50vw, 100vw" />
+    </div>
   );
 }
 
 export default function GalleryPage() {
   return (
     <main>
-      <HorizonBand caption="DRONE — house, ground and orchard together" photo="aerial-dusk" />
+      <PageHero photo="aerial-night" title="Photos">
+        <p>The villa, the pool, the ground and the orchard.</p>
+      </PageHero>
 
-      <header className="shell settle-next" style={{ paddingBlock: "3rem" }}>
-        <h1
-          className="type-display type-display-lg mt-3"
-          style={{ fontSize: "var(--step-3)" }}
-        >
-          Gallery
-        </h1>
-        <p className="measure mt-6">
-          A closer look at the villa, the pool, the ground and the orchard.
-        </p>
-      </header>
-
-      {CATEGORIES.map((category, i) => (
-        <section
-          key={category.title}
-          className={`section ${i % 2 === 0 ? "bg-bone-deep" : "bg-bone"}`}
-        >
+      {CATEGORIES.map((category) => (
+        <section key={category.title} className="section">
           <div className="shell">
             <h2 className="type-display" style={{ fontSize: "var(--step-2)" }}>
               {category.title}
             </h2>
-            <div className="grid gap-6 sm:grid-cols-2 mt-10">
+            <div className="grid gap-4 sm:grid-cols-2 mt-8">
               {category.shots.map((shot) => (
                 <PhotoTile key={shot.caption} {...shot} />
               ))}

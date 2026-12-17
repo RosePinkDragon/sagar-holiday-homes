@@ -1,25 +1,9 @@
 import Link from "next/link";
-import { brand, enquiryHref, identity, navRoutes } from "@/content/property";
+import { brand, enquiryHref, identity } from "@/content/property";
 import EnquireLink from "./EnquireLink";
 import MobileNav from "./MobileNav";
 import NavLinks from "./NavLinks";
-
-/**
- * `navRoutes` (content/property.ts) is plain path strings with no display name
- * attached — BRIEF §8's site-map table is the only place these labels exist.
- * Kept here rather than in content/property.ts: this is nav copy tied to a
- * route, not a property fact (rate, dimension, amenity, phone number, ...).
- */
-const NAV_LABELS: Record<string, string> = {
-  "/": "Home",
-  "/villa": "Villa",
-  "/pool-and-grounds": "Pool & Grounds",
-  "/gallery": "Gallery",
-  "/food": "Food",
-  "/location": "Location",
-  "/tariff": "Tariff",
-  "/faq": "FAQ",
-};
+import { navItems } from "./nav";
 
 /**
  * One row at every width, sticky, fixed height:
@@ -31,8 +15,6 @@ const NAV_LABELS: Record<string, string> = {
  * deliberate: 8 links plus the name do not fit on one row any earlier.
  */
 export default function Header() {
-  const navItems = navRoutes.map((route) => ({ route, label: NAV_LABELS[route] ?? route }));
-
   return (
     <header className="site-header">
       <div className="shell header-grid">

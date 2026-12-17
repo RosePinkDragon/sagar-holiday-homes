@@ -37,8 +37,8 @@ export default function VillaPage() {
               Bedrooms
             </h2>
             <p className="measure">
-              {facts.bedrooms.value} bedrooms, {facts.airConditioning.value.toLowerCase()}{" "}
-              air-conditioned. {describe.beds()}.
+              {facts.bedrooms.value} bedrooms. Air conditioning:{" "}
+              {facts.airConditioning.value.toLowerCase()}. {describe.beds()}.
             </p>
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-3">

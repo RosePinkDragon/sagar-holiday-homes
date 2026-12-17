@@ -2,16 +2,14 @@
 
 Read alongside `CLAUDE.md` and `BRIEF.md`. This file governs every visual decision. Where it and a personal preference disagree, this file wins.
 
-**Direction:** Orchard & bone, revised 17 Dec 2026 to look less templated: photo first, plain boxes-free layout, almost no motion.
+**Direction:** Orchard & bone, revised twice on 17 Dec 2026 to look less templated. Same palette; the structure follows a "place" page: a photo with nothing on it, then the words, then where it is, then what it costs.
 **Feeling:** a warm family house in a Konkan orchard — not a boutique resort, not a luxury rental.
 
 ---
 
 ## The thesis
 
-Every villa site in Dapoli leads with a pool photo. We lead with **the ground** — 150 metres of open space, uncropped, horizon running edge to edge. It's the one thing no competitor can show, and it says "bring everyone" before a single word is read.
-
-The pool is the second beat, not the first.
+Most villa sites lead with a pool photo. We lead with the place: the house standing in its own fields, seen from above, with nothing written on it. The ground (about 150m of open space) gets its own full-width photo further down, and the pool is the next beat after that.
 
 ## Materials
 
@@ -62,6 +60,7 @@ On the dark grounds, the only text colours that pass are `--bone` (7.76 on `--ca
 - **Display: Fraunces** (variable). `wght` 500–600, `SOFT` 0, `WONK` 0, optical size left on auto. The wonky, soft cut was dropped in the 17 Dec revision: it is the typeface most often seen on generated "boutique" sites. Headings only, never body copy.
 - **Body: Karla.** Humanist grotesque, slightly quirky, highly legible on cheap Android screens.
 - Both via `next/font/google`, self-hosted, `display: 'swap'`.
+- The village name on Home and the footer address are the only type set at display size (`clamp(48px, 7vw, 104px)`).
 - **If Marathi is added later:** Noto Serif Devanagari for display, Mukta for body. Leave line-height headroom now.
 
 Scale — fluid, `clamp()`, mobile-first:
@@ -78,40 +77,57 @@ Body copy maxes at ~68 characters. Headings sit tight (`line-height: 1.05`), bod
 
 ## Photo first
 
-Every page opens with one real photo, full-bleed, then the title on the page ground (`PageHero`). Ratios: **4:3 below 768px, 2:1 from 768px**, capped at 68vh so the title stays on the first screen.
+Every page opens with one real photo, full width, with nothing on it (`PageHero`): no chips, no scrim, no caption. Below it the h1 sits on the left and one short sentence plus one button on the right (stacked on phones). Photo is 4:3 below 768px, then `min(480px, 56vw)` tall.
 
-Nothing sits on the photo: no chips, no scrim, no zoom. Facts go in the sentence under the title, built from `content/property.ts`, and each fact appears once on a page. This replaces the earlier "continuous horizon band" and its key-fact plaques, which read as a template.
+Facts go in that sentence, built from `content/property.ts`, and each fact appears once on a page.
 
-Inside a page, photos are `.frame` blocks at 3:2 or 16:9, in pairs of unequal width or full width. No grid of identical tiles except the Gallery, which is a gallery.
+Photos sit in five compositions only: full-bleed, a pair of unequal width, an offset trio, tall beside small, and the gallery wall. Never a box round a picture and a second box round the section.
+
+## Home order
+
+1. Photo hero, h1, one sentence, **Send an enquiry**.
+2. **Find us** (always screen two): the village set large as the page's one display-type moment, then a panel on `--bone-deep` with the address, phone, directions button and check-in/out, drive times and beach as rows, beside a photo.
+3. **Rates**: tall photo beside rate rows (name left, price right, tabular figures), extras below.
+4. **The ground**: one full-bleed photo.
+5. **Pool and rooms**: offset trio, short text, the one real Google review.
+6. Close band in `--canopy`: "Ask for your dates", callback line, inverted button.
+7. Footer: the address set large, phone and WhatsApp, nav row.
 
 ## Layout
 
-- One column on mobile. Two at `≥768px`, never more.
-- Sections at `clamp(3rem, 7vw, 5.5rem)`, divided by a hairline rule, not by alternating background stripes. One ground (`--bone`) throughout.
-- Section pattern: a noun heading on the left, the text on the right (`.split`), a photo underneath. Tables of facts are `.rows` (label left, value right, rule between), lists are `.plain-list`. No cards, no stat tiles, no left-bar lists.
-- Headings are plain nouns ("The ground", "The pool", "Getting here"), not claims. No small-caps eyebrow over a heading.
-- `border-radius: 2px` — almost square.
-- Borders over shadows. Content max-width `1180px`.
+- One column on mobile. Two at `>=768px`, never more.
+- Sections at `clamp(3rem, 7vw, 5.5rem)`, divided by a hairline rule. One ground (`--bone`); the visit panel and the close band are the only fills.
+- Inner pages use `.split` (noun heading left, text right), `.rows` (label left, value right, rule between) and `.plain-list`. No cards, no stat tiles, no left-bar lists.
+- Headings are plain nouns ("The ground", "Getting here"), not claims. No small-caps eyebrow.
+- `border-radius: 2px`. Borders over shadows. Content max-width `1180px`.
+- The visit panel lays out by container width, not viewport width, so the rows never wrap at 768-1100px.
 - Testimonials render only when `testimonials` in `content/property.ts` has real, verbatim entries. No placeholder box.
+- Phone bar (Call / WhatsApp / Enquire) is phones only; buttons are 15px with icons dropped under 360px so labels never clip.
 
 ## Motion
 
-Almost none. If it runs on every page view and tells the visitor nothing, it is out.
-
-**Kept**
-- Buttons: colour change, and `scale(0.97)` on `:active` over 160ms.
-- Links: colour change, 150ms.
-- Mobile menu drawer: slides in over 240ms with `--ease-out` (`cubic-bezier(0.23, 1, 0.32, 1)`); the backdrop fades over 200ms.
-- Form field focus halo; spinner and tick on send.
-- Smooth scroll for in-page jumps.
-
-**Removed on 17 Dec 2026:** scroll reveals (`ScrollReveal`), page-load settle, hero zoom drift, the pulsing enquiry button, the pool water line, icon tipping on hover, image zoom on hover, staggered drawer links, the header shrinking on scroll.
+Small, fast, and only where it tells the visitor something.
 
 **Rules**
-- `transform` and `opacity` only. Nothing UI-side longer than 300ms. No `ease-in`.
+- Strong ease-out `--ease-out` (`cubic-bezier(0.23, 1, 0.32, 1)`) everywhere. No `ease-in`. UI under 300ms.
+- `transform` and `opacity` only (the develop moment also uses `filter`).
 - Nothing hides content when JavaScript is off.
-- `prefers-reduced-motion`: everything is instant.
-- Banned: parallax, animated counters, autoplaying carousels, anything that loops.
+- `prefers-reduced-motion`: everything is instant and static.
+- Banned: parallax, animated counters, autoplaying carousels, anything that loops, scroll fade-ups on every block.
+
+**The hover layer (pointer devices)**
+- Linked photos zoom to 1.03 inside their frame (400ms in, 600ms out).
+- Buttons step on hover and press to `scale(0.97)` on `:active`, 160ms.
+- Link underlines thicken; arrows move 3px, 150ms.
+
+**On load**
+- The hero photo and the h1 enter once (the sentence 140ms after the h1).
+
+**The one dealt moment**
+- Home: the full-bleed ground photo "develops" (from desaturated to full colour over 1.6s) the first time it reaches 35% of the viewport. `DevelopOnView` only arms it if motion is allowed, the browser has `IntersectionObserver` and the photo starts below the fold. Otherwise the photo is simply there.
+- Scrolling moves nothing else.
+
+**Also kept:** mobile menu drawer (240ms, `--ease-out`), form focus halo, spinner and tick on send, smooth scroll for in-page jumps.
 
 ## Icons
 
@@ -142,7 +158,7 @@ Tells to check before calling a page done:
 3. Icon chips floating over a photo; icon plus small-caps label tiles.
 4. Alternating background stripes, scroll fade-ups, pulsing buttons.
 5. Claim headings ("What makes it different") and a lede under every heading.
-6. Copy with em-dash asides, lists of three, or words like *honest, quiet, simply, thoughtfully*. Write sentences with numbers in them.
+6. Copy with em-dash asides, lists of three, "X. Y." headings, stat strips, or words like *honest, quiet, simply, thoughtfully*. Write sentences with numbers in them.
 7. An empty "no reviews yet" box.
 8. Comparisons with other villas or resorts that we cannot prove.
 

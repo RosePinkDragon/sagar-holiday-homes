@@ -23,9 +23,9 @@ export default function StickyEnquiryBar({
       className="bg-canopy md:hidden"
       style={{ position: "sticky", bottom: 0, zIndex: 30 }}
     >
-      <div className="shell grid grid-cols-3 gap-2" style={{ paddingBlock: "0.5rem" }}>
+      <div className="shell grid grid-cols-[repeat(3,minmax(0,1fr))] gap-2" style={{ paddingBlock: "0.5rem" }}>
         {phone ? (
-          <a href={`tel:${phone}`} className="btn btn-invert">
+          <a href={`tel:${phone}`} className="btn btn-invert btn-bar">
             <Phone className="icon" aria-hidden="true" />
             Call
           </a>
@@ -35,13 +35,13 @@ export default function StickyEnquiryBar({
             href={whatsapp}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn btn-invert"
+            className="btn btn-invert btn-bar"
           >
             <MessageCircle className="icon" aria-hidden="true" />
             WhatsApp
           </a>
         ) : null}
-        <EnquireLink href={enquiryHref} className="btn btn-invert">
+        <EnquireLink href={enquiryHref} className="btn btn-invert btn-bar">
           <MessageSquare className="icon" aria-hidden="true" />
           Enquire
         </EnquireLink>

@@ -1,84 +1,79 @@
-import { MapPin, MessageCircle, Phone } from "lucide-react";
+import Link from "next/link";
 import {
-  brand,
-  identity,
   contact,
   formatPhone,
+  identity,
+  mapsSearchHref,
   resolved,
   whatsAppLink,
 } from "@/content/property";
+import { navItems } from "./nav";
 
+/**
+ * The visit footer: the address set large and linked to the map, the way to
+ * reach us, the nav as one row, one legal line. No second "Get directions"
+ * button here (the visit block has it). The name is not set across the footer
+ * because the page above closes on the brand band.
+ */
 export default function Footer() {
   const address = resolved(contact.address);
   const phone = resolved(contact.phone);
-  const callback = resolved(contact.callbackWindow);
   const wa = whatsAppLink();
+  const mapHref = address
+    ? mapsSearchHref(`${identity.name}, ${address.village}, ${address.taluka}`)
+    : null;
 
   return (
     <footer className="bg-canopy-deep text-bone">
       <div className="shell" style={{ paddingBlock: "clamp(2.5rem, 6vw, 4rem)" }}>
-        <div className="flex items-center gap-4">
-          {/* Decorative: the name beside it is the label. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={brand.logo.src}
-            srcSet={`${brand.logo.src} 1x, ${brand.logo.src2x} 2x`}
-            width={brand.logo.size}
-            height={brand.logo.size}
-            alt=""
-            style={{ width: "4.5rem", height: "4.5rem", flexShrink: 0 }}
-          />
-          <p className="type-display" style={{ color: "var(--bone)", fontSize: "var(--step-1)" }}>
-            {identity.name}
-          </p>
-        </div>
-
-        <div className="grid gap-8 md:grid-cols-2 mt-8">
-          {address ? (
-            <address className="with-icon" style={{ fontStyle: "normal", alignItems: "flex-start" }}>
-              <MapPin className="icon" style={{ marginTop: "0.3em" }} aria-hidden="true" />
-              <span>
-              {/* lines[0] is the property name — already the heading above. */}
-              {address.lines.slice(1).map((line) => (
-                <span key={line} className="block">
-                  {line}
-                </span>
-              ))}
-              </span>
-            </address>
+        <div className="grid gap-10 md:grid-cols-12">
+          {address && mapHref ? (
+            <div className="md:col-span-7">
+              <p className="type-display" style={{ color: "var(--bone)", fontSize: "var(--step-2)", lineHeight: 1.25 }}>
+                <a href={mapHref} target="_blank" rel="noopener noreferrer" className="footer-link" style={{ textDecoration: "none" }}>
+                  {address.lines.slice(1).map((line) => (
+                    <span key={line} className="block">
+                      {line}
+                    </span>
+                  ))}
+                </a>
+              </p>
+            </div>
           ) : null}
 
-          <div>
+          <div className="md:col-span-4 md:col-start-9">
             {phone ? (
               <p>
-                <a href={`tel:${phone}`} className="footer-link with-icon">
-                  <Phone className="icon" aria-hidden="true" />
+                <a href={`tel:${phone}`} className="footer-link">
                   {formatPhone(phone)}
                 </a>
               </p>
             ) : null}
-
-            {phone && callback ? (
-              <p className="text-fine mt-1" style={{ color: "var(--bone-deep)" }}>
-                {callback.confirmationLine}
-              </p>
-            ) : null}
-
             {wa ? (
-              <p className="mt-3">
-                <a
-                  href={wa}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="footer-link with-icon"
-                >
-                  <MessageCircle className="icon" aria-hidden="true" />
-                  Chat on WhatsApp
+              <p className="mt-2">
+                <a href={wa} target="_blank" rel="noopener noreferrer" className="footer-link">
+                  WhatsApp
                 </a>
               </p>
             ) : null}
           </div>
         </div>
+
+        <nav
+          aria-label="Footer"
+          className="mt-10 flex flex-wrap gap-x-6 gap-y-2 pt-6"
+          style={{ borderTop: "1px solid color-mix(in srgb, var(--bone) 25%, transparent)" }}
+        >
+          {navItems.map(({ route, label }) => (
+            <Link key={route} href={route} className="footer-link" style={{ textDecoration: "none" }}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+
+        <p className="mt-6 text-fine" style={{ color: "var(--bone-deep)" }}>
+          &copy; {new Date().getFullYear()} {identity.name}
+        </p>
       </div>
     </footer>
   );

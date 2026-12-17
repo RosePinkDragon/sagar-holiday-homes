@@ -305,6 +305,24 @@ html {
 
   /* --- Buttons ----------------------------------------------------------- */
 
+  .btn.btn-bar {
+    padding-inline: 0.5rem;
+    gap: 0.3rem;
+    min-width: 0;
+    font-size: 0.9375rem;
+  }
+
+  .btn.btn-bar .icon {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  @media (max-width: 22.5rem) {
+    .btn.btn-bar .icon {
+      display: none;
+    }
+  }
+
   .btn {
     display: inline-flex;
     align-items: center;
@@ -321,6 +339,7 @@ html {
     text-decoration: none;
     cursor: pointer;
     gap: 0.5rem;
+    white-space: nowrap;
     transition:
       background-color 150ms linear,
       border-color 150ms linear,
@@ -654,17 +673,50 @@ html {
     padding: var(--gutter);
   }
 
-  /* --- Page photo and title ---------------------------------------------
-     A photo, then the title under it on the page ground. No overlays, no
-     chips on the picture. The photo is capped so the title is never pushed
-     below the first screen on a tall desktop window. */
+  /* --- The place hero ---------------------------------------------------
+     One photograph under the header with nothing on it, then the words on the
+     page ground: h1 left, sub-line and the one action right. Phone: 4:3 photo,
+     words stacked under it. */
   .hero-photo {
     position: relative;
     width: 100%;
-    aspect-ratio: var(--hero-ratio);
-    max-height: 68vh;
+    aspect-ratio: 4 / 3;
     overflow: hidden;
     background-color: var(--bone-deep);
+  }
+
+  @media (min-width: 48rem) {
+    .hero-photo {
+      aspect-ratio: auto;
+      height: min(480px, 56vw);
+    }
+  }
+
+  .hero-words {
+    display: grid;
+    gap: 1rem 3rem;
+    padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(2rem, 4vw, 3rem);
+  }
+
+  .hero-words h1 {
+    font-size: var(--step-3);
+  }
+
+  .hero-side > p {
+    font-size: clamp(1.1rem, 1rem + 0.45vw, 1.3rem);
+    line-height: 1.45;
+    max-width: 40ch;
+  }
+
+  .hero-side .btn {
+    min-height: 48px;
+  }
+
+  @media (min-width: 48rem) {
+    .hero-words {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
   }
 
   .hero-photo > .photo-caption {
@@ -739,6 +791,180 @@ html {
     border-bottom: 1px solid var(--hairline);
   }
 
+  /* --- Hover layer ------------------------------------------------------
+     A photograph that leads somewhere: the frame stays, the picture zooms to
+     1.03 inside it. Links draw a thicker underline; buttons step on hover and
+     press on click. */
+  .photo-link {
+    display: block;
+  }
+
+  .photo-link img {
+    transition: transform 400ms var(--ease-out);
+  }
+
+  .photo-link:hover img {
+    transform: scale(1.03);
+    transition-duration: 600ms;
+  }
+
+  .arrow {
+    transition: transform 150ms var(--ease-out);
+  }
+
+  a:hover > .arrow,
+  button:hover > .arrow {
+    transform: translateX(3px);
+  }
+
+  /* --- The one moment: a photograph develops out of a grey print --------- */
+  .develop[data-develop="pending"] img {
+    filter: grayscale(1) contrast(0.7) brightness(1.25);
+    opacity: 0.6;
+  }
+
+  .develop[data-develop="done"] img {
+    transition:
+      filter 1600ms var(--ease-out),
+      opacity 1600ms var(--ease-out);
+  }
+
+  /* --- Section furniture -------------------------------------------------- */
+  .h2 {
+    font-size: var(--step-2);
+  }
+
+  /* Head row: the h2 on the left line, one short line and a link at the right,
+     on the baseline. */
+  .head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+  }
+
+  .head-row > p {
+    max-width: 52ch;
+  }
+
+  /* The address (or name) set large, once a page. Ink, never outline or pale. */
+  .type-moment {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    font-weight: 500;
+    font-size: clamp(48px, 7vw, 104px);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: var(--canopy);
+    margin-top: 0.75rem;
+  }
+
+  .type-moment a {
+    text-decoration: none;
+    text-decoration-thickness: 0.04em;
+    text-underline-offset: 0.12em;
+  }
+
+  .type-moment a:hover {
+    text-decoration: underline;
+  }
+
+  .visit-panel {
+    background-color: var(--bone-deep);
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    container-type: inline-size;
+  }
+
+  /* Address above the rows by default; side by side only when the panel is
+     wide enough for the rows not to wrap. */
+  .visit-inner {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  @container (min-width: 36rem) {
+    .visit-inner {
+      grid-template-columns: 5fr 7fr;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .visit-panel {
+      padding: 3rem;
+    }
+  }
+
+  /* Price rows: name left, price right in tabular figures. Each row closes
+     with its own rule. */
+  .price-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .price-rows > * {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1.5rem;
+    min-height: 44px;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--hairline);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .price-rows dt {
+    font-weight: 500;
+  }
+
+  .price-rows dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .price-rows .desc {
+    display: block;
+    font-weight: 400;
+    color: var(--canopy-muted);
+  }
+
+  .group-label {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    margin-bottom: 0.75rem;
+  }
+
+  /* Full-viewport photograph, nothing on it. */
+  .bleed {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background-color: var(--bone-deep);
+  }
+
+  @media (min-width: 48rem) {
+    .bleed {
+      aspect-ratio: auto;
+      height: min(560px, 62vw);
+    }
+  }
+
+  /* The one brand band: a flat fill in the place's own colour. */
+  .ground-brand {
+    background-color: var(--canopy);
+    color: var(--bone);
+  }
+
+  .ground-brand h2 {
+    color: var(--bone);
+  }
+
   /* Pages that are all text: sections divided by a rule, not by a stripe. */
   .section + .section {
     border-top: 1px solid var(--hairline);
@@ -767,7 +993,38 @@ html {
   }
 }
 
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes enter-photo {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  /* The hero enters once on load: the h1, then its sub-line and button, the
+     photograph settling from 1.02. About 1s, then it stands. */
+  .enter {
+    animation: enter 600ms var(--ease-out) both;
+    animation-delay: var(--d, 0ms);
+  }
+
+  .enter-photo img {
+    animation: enter-photo 900ms var(--ease-out) both;
+  }
+
   .tick-ring {
     stroke-dasharray: 100;
     stroke-dashoffset: 100;

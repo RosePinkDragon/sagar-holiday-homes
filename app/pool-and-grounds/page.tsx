@@ -84,7 +84,7 @@ export default function PoolAndGroundsPage() {
             </h2>
             <p className="measure">
               {describe.groundSentence()}. The orchard has {describe.orchard()};{" "}
-              {facts.orchard.value.season.toLowerCase()}.
+              {facts.orchard.value.season}.
             </p>
           </div>
           <div className="frame mt-8" style={{ aspectRatio: "16 / 9" }}>

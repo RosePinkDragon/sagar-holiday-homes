@@ -375,7 +375,9 @@ export const describe = {
   beds: () =>
     `${facts.beds.value.count} ${facts.beds.value.size} beds, sleeping up to ${facts.beds.value.sleepsEach} each`,
   ground: () =>
-    `~${facts.ground.value.approxMetres}m of open ground for ${sentenceList(facts.ground.value.activities)}`,
+    `about ${facts.ground.value.approxMetres}m of open ground for ${sentenceList(facts.ground.value.activities)}`,
+  /** Same phrase, for the start of a sentence or a list item. */
+  groundSentence: () => sentenceCase(describe.ground()),
   orchard: () =>
     `${facts.orchard.value.mangoTrees} mango and ${facts.orchard.value.coconutTrees}+ coconut trees`,
   tv: () => `${facts.tv.value.inches}-inch TV`,
@@ -424,7 +426,7 @@ export const amenities = [
   "Private pool, shaded, exclusive to your booking",
   "Kitchen with fridge and gas stove — cook your own or order from our local cook",
   "Barbecue on site",
-  describe.ground(),
+  describe.groundSentence(),
   sentenceCase(`${sentenceList(facts.orchard.value.species)} orchard`),
   "Parking for multiple cars and buses",
   "Generator backup, Wi-Fi, hot water throughout",
@@ -465,34 +467,33 @@ export const identity = {
    * the shared source of truth, not this computed field.
    */
   live: process.env.NEXT_PUBLIC_SITE_LIVE === "true",
-  positioning:
-    "A private villa in a Konkan orchard — the whole house, the whole pool, and a ground big enough for a real cricket match. Beach five minutes away.",
-  /** In priority order. The ground is the lead, not the beach. */
-  differentiators: [
-    {
-      title: "Space",
-      body: `${describe.ground()}. Most Konkan villas sit on small plots.`,
-    },
-    {
-      title: "Private pool under a gazebo",
-      body: "Shaded, fenced enclosure, exclusive to your booking — never shared with other guests.",
-    },
-    {
-      title: "A working orchard",
-      body: `${describe.orchard()} in Alphonso country. April and May are mango season.`,
-    },
-  ],
-  supporting:
-    "A guest-usable kitchen with a fridge and gas stove, plus an on-call local cook — self-cater or order in. Nearby resorts cannot offer this.",
-  segments: [
-    `Extended families, 8–${facts.occupancy.max.value} people`,
-    "Friend groups from Mumbai and Pune",
-    "Small corporate offsites",
-  ],
+  /** Plain sentences, numbers from `facts`. Used as the site-wide meta description and in JSON-LD. */
+  positioning: `A private villa in a Konkan orchard. You get the whole house, the whole pool and ${describe.ground()}. Saldure beach is ${describe.beachDistance()} away.`,
   /** BRIEF §1 — a staffed line is a genuine differentiator here. Say so. */
   serviceClaim:
     "Someone answers the phone, 10am to 10pm, every day of the week.",
 } as const;
+
+/**
+ * Real guest quotes only, word for word, with the guest's own name. Empty at
+ * until a guest review exists: the home page renders a testimonials block only
+ * when this has entries, so there is never a "no reviews yet" box.
+ */
+export type Testimonial = {
+  readonly quote: string;
+  readonly name: string;
+  /** e.g. "Pune, stayed in March". Optional. */
+  readonly detail?: string;
+};
+export const testimonials: readonly Testimonial[] = [
+  {
+    // Google review, 5 stars, shared by the owner on 17 Dec 2026. Verbatim.
+    quote:
+      "Beautiful villa with excellent hospitality and every facility thoughtfully provided—even little conveniences like an iron, often missing in other villas. Truly a comfortable and memorable stay!",
+    name: "noorjahan rumane",
+    detail: "Google review",
+  },
+];
 
 // ---------------------------------------------------------------------------
 // Pool — facts, access and safety disclosure (BRIEF §2, §3)

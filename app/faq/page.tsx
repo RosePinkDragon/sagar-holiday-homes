@@ -10,7 +10,7 @@ import {
   resolved,
 } from "@/content/property";
 import EnquireLink from "../components/EnquireLink";
-import HorizonBand from "../components/HorizonBand";
+import PageHero from "../components/PageHero";
 
 /**
  * New route (audit §5.1) — every answer is sourced from content/property.ts,
@@ -36,18 +36,9 @@ export default function FaqPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <HorizonBand caption="VILLA — front of the house, daytime" />
-
-      <header className="shell settle-next" style={{ paddingBlock: "3rem" }}>
-        <h1
-          className="type-display type-display-lg mt-3"
-          style={{ fontSize: "var(--step-3)" }}
-        >
-          Straight answers
-        </h1>
-        <p className="measure mt-6">
-          The questions that come up most before booking. Anything not
-          covered here —{" "}
+      <PageHero photo="exterior-night" title="Questions before booking">
+        <p>
+          Anything not covered here:{" "}
           {phone ? (
             <a href={`tel:${phone}`} className="link">
               call {formatPhone(phone)}
@@ -59,23 +50,27 @@ export default function FaqPage() {
           )}
           .
         </p>
-      </header>
+      </PageHero>
 
-      <section className="section bg-bone-deep">
+      <section className="section">
         <div className="shell">
-          <div className="grid gap-8">
+          <dl className="measure" style={{ borderTop: "1px solid var(--hairline)" }}>
             {faq.map((item) => (
-              <div key={item.question} className="hairline p-6">
-                <h2
-                  className="type-display"
-                  style={{ fontSize: "var(--step-1)" }}
-                >
-                  {item.question}
-                </h2>
-                <p className="measure mt-3">{item.answer}</p>
+              <div
+                key={item.question}
+                style={{ paddingBlock: "1.25rem", borderBottom: "1px solid var(--hairline)" }}
+              >
+                <dt className="type-display" style={{ fontSize: "var(--step-1)" }}>
+                  <h2 style={{ font: "inherit", letterSpacing: "inherit", color: "inherit" }}>
+                    {item.question}
+                  </h2>
+                </dt>
+                <dd className="mt-2" style={{ margin: 0 }}>
+                  {item.answer}
+                </dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
       </section>
     </main>

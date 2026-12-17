@@ -1,314 +1,272 @@
 import type { Metadata } from "next";
-import { ArrowRight, Car, Maximize2, Users, Waves } from "lucide-react";
 import Link from "next/link";
+import { MessageCircle, MessageSquare, Phone } from "lucide-react";
 import {
-  describeLaunchOffer,
+  contact,
   describe,
+  describeLaunchOffer,
+  describePoolDepth,
+  describePoolSize,
+  enquiryHref,
   facts,
-  faq,
-  identity,
+  food,
+  formatInr,
+  formatPhone,
   pageMetadata,
   pages,
   policy,
   pool,
+  resolved,
+  testimonials,
+  whatsAppLink,
 } from "@/content/property";
-import type { PhotoId } from "@/content/photos";
-import HorizonBand from "./components/HorizonBand";
+import EnquireLink from "./components/EnquireLink";
+import PageHero from "./components/PageHero";
 import Photo from "./components/Photo";
 
 /**
- * BRIEF §8, Home: hero + H1 (must contain "Dapoli" and "private pool") +
- * three-fact strip + positioning paragraph + the three differentiators +
- * photo teaser + testimonials (empty at launch, designed for now) + sticky
- * enquiry CTA. Built last (CLAUDE.md build order) because it summarises the
- * other seven pages rather than introducing new facts.
+ * BRIEF §8, Home. Built last (CLAUDE.md build order) because it summarises
+ * the other pages rather than introducing new facts. Photo first; each fact
+ * appears once, inside the sentence it belongs to.
+ *
+ * Deviations from BRIEF §8, flagged for the owner (see the PR notes):
+ *  - the hero is the drone shot of the villa in its fields, not "pool with
+ *    orchard behind it" (no such photo exists yet);
+ *  - the three-fact strip is the opening sentence, not a row of chips;
+ *  - the photo teaser is the photos inside each section, not a separate grid;
+ *  - the testimonials block renders only once `testimonials` has entries.
  */
 
 export function generateMetadata(): Metadata {
   return pageMetadata(pages.home, "pages.home");
 }
 
-type TeaserShot = {
-  href: string;
-  caption: string;
-  photo: PhotoId;
-};
-
-const TEASER_SHOTS: TeaserShot[] = [
-  {
-    href: "/pool-and-grounds",
-    caption: "The pool terrace",
-    photo: "pool-wide",
-  },
-  {
-    href: "/gallery",
-    caption: "From above, at dusk",
-    photo: "aerial-dusk",
-  },
-  {
-    href: "/pool-and-grounds",
-    caption: "Seating beside the pool",
-    photo: "pool-seating",
-  },
-  {
-    href: "/villa",
-    caption: "A bedroom",
-    photo: "bedroom-blue",
-  },
-  {
-    href: "/food",
-    caption: "The kitchen",
-    photo: "kitchen-counter",
-  },
-  {
-    href: "/villa",
-    caption: "The villa at night",
-    photo: "exterior-night",
-  },
-];
-
 export default function HomePage() {
   const launchOffer = describeLaunchOffer();
+  const phone = resolved(contact.phone);
+  const wa = whatsAppLink();
+  const callback = resolved(contact.callbackWindow);
+  const confirmation = policy.confirmation.value;
+  const firstTier = policy.cancellation.value[0];
+  const feeFirstTier =
+    "processingFeeInr" in firstTier && firstTier.processingFeeInr
+      ? formatInr(firstTier.processingFeeInr)
+      : null;
 
   return (
     <main>
-      <HorizonBand
-        caption="HERO — pool with orchard behind, golden hour"
-        photo="exterior-sunset"
-        facts={[
-          { icon: Users, text: `Sleeps ${facts.occupancy.max.value}` },
-          { icon: Waves, text: "Private pool" },
-          { icon: Maximize2, text: `~${facts.ground.value.approxMetres}m open ground` },
-        ]}
-      />
+      <PageHero
+        photo="aerial-approach"
+        title={`A private pool villa in Dapoli for groups of up to ${facts.occupancy.max.value}`}
+      >
+        <p>
+          Sagar Holiday Home is a {facts.configuration.value} in Saldure, let to
+          one group at a time. It has {facts.bedrooms.value} air-conditioned
+          bedrooms, a pool nobody else uses, and {describe.ground()}. Saldure
+          beach is {describe.beachDistance()} away.
+        </p>
+        <p className="mt-6 flex flex-wrap gap-3">
+          <EnquireLink href={enquiryHref} className="btn btn-solid">
+            <MessageSquare className="icon" aria-hidden="true" />
+            Send an enquiry
+          </EnquireLink>
+          {wa ? (
+            <a
+              href={wa}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-outline"
+            >
+              <MessageCircle className="icon" aria-hidden="true" />
+              WhatsApp us
+            </a>
+          ) : null}
+        </p>
+      </PageHero>
 
-      <header className="shell settle-next" style={{ paddingBlock: "3rem" }}>
-        <h1
-          className="type-display type-display-lg mt-3"
-          style={{ fontSize: "var(--step-3)" }}
-        >
-          A private pool villa in Dapoli, built for big groups
-        </h1>
-        <p className="measure mt-6">{identity.positioning}</p>
-      </header>
-
-      <section className="section bg-bone-deep">
+      {/* The ground: the reason to pick this villa, so it comes first. */}
+      <section className="section">
         <div className="shell">
-          <dl className="grid gap-6 sm:grid-cols-2">
-            <div className="hairline p-6">
-              <dt className="label with-icon"><Users className="icon" aria-hidden="true" />Sleeps</dt>
-              <dd
-                className="type-display mt-2"
-                style={{ fontSize: "var(--step-1)" }}
-              >
-                {facts.occupancy.max.value}
-              </dd>
+          <div className="split">
+            <h2 className="type-display" style={{ fontSize: "var(--step-2)" }}>
+              The ground
+            </h2>
+            <div className="measure">
+              <p>
+                {describe.groundSentence()}, with the orchard around it:{" "}
+                {describe.orchard()}. {facts.orchard.value.season}.
+              </p>
+              <p className="mt-4">
+                <Link href="/pool-and-grounds" className="link">
+                  Ground, orchard and weddings
+                </Link>
+              </p>
             </div>
-            <div className="hairline p-6">
-              <dt className="label with-icon"><Waves className="icon" aria-hidden="true" />Pool</dt>
-              <dd
-                className="type-display mt-2"
-                style={{ fontSize: "var(--step-1)" }}
-              >
-                Private, {pool.access.value.display}
-              </dd>
+          </div>
+          <div className="frame mt-8" style={{ aspectRatio: "16 / 9" }}>
+            <Photo id="aerial-fields" sizes="(min-width: 1180px) 1100px, 100vw" />
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="shell">
+          <div className="split">
+            <h2 className="type-display" style={{ fontSize: "var(--step-2)" }}>
+              The pool
+            </h2>
+            <div className="measure">
+              <p>
+                {pool.summary.value}. It is {describePoolSize()} and{" "}
+                {describePoolDepth()}.
+              </p>
+              <p className="mt-4">
+                <Link href="/pool-and-grounds" className="link">
+                  Pool details and safety notice
+                </Link>
+              </p>
             </div>
-            <div className="hairline p-6 sm:col-span-2">
-              <dt className="label with-icon"><Maximize2 className="icon" aria-hidden="true" />Ground</dt>
-              <dd
-                className="type-display mt-2"
-                style={{ fontSize: "var(--step-1)" }}
-              >
-                ~{facts.ground.value.approxMetres}m open
-              </dd>
+          </div>
+          <div className="mt-8 grid gap-4 md:grid-cols-[2fr_1fr]">
+            <div className="frame" style={{ aspectRatio: "3 / 2" }}>
+              <Photo id="pool-wide" sizes="(min-width: 768px) 66vw, 100vw" />
             </div>
-          </dl>
+            <div className="frame" style={{ aspectRatio: "3 / 2" }}>
+              <Photo id="pool-seating" sizes="(min-width: 768px) 33vw, 100vw" />
+            </div>
+          </div>
         </div>
       </section>
 
-      <section className="section bg-bone">
+      <section className="section">
         <div className="shell">
-          <h2 className="type-display" style={{ fontSize: "var(--step-2)" }}>
-            What makes it different
-          </h2>
-          <div className="grid gap-8 md:grid-cols-2 mt-10">
-            {identity.differentiators.map((d) => (
-              <div key={d.title} className="hairline p-6">
-                <h3
-                  className="type-display"
-                  style={{ fontSize: "var(--step-1)" }}
-                >
-                  {d.title}
-                </h3>
-                <p className="measure mt-3">{d.body}</p>
+          <div className="split">
+            <h2 className="type-display" style={{ fontSize: "var(--step-2)" }}>
+              Rooms and kitchen
+            </h2>
+            <div className="measure">
+              <p>
+                {describe.occupancy()}. {describe.beds()}. {facts.kitchen.value}.{" "}
+                {food.cook.value}.
+              </p>
+              <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+                <Link href="/villa" className="link">
+                  The villa
+                </Link>
+                <Link href="/food" className="link">
+                  Food
+                </Link>
+                <Link href="/gallery" className="link">
+                  All photos
+                </Link>
+              </p>
+            </div>
+          </div>
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            <div className="frame" style={{ aspectRatio: "3 / 2" }}>
+              <Photo id="bedroom-blue-dresser" sizes="(min-width: 768px) 50vw, 100vw" />
+            </div>
+            <div className="frame" style={{ aspectRatio: "3 / 2" }}>
+              <Photo id="sitting-sofa" sizes="(min-width: 768px) 50vw, 100vw" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="shell">
+          <div className="split">
+            <h2 className="type-display" style={{ fontSize: "var(--step-2)" }}>
+              Getting here
+            </h2>
+            <div className="measure">
+              <dl className="rows">
+                {facts.distances.driveTimes.value.map((drive) => (
+                  <div key={drive.from}>
+                    <dt>{drive.from}</dt>
+                    <dd>{drive.duration} by road</dd>
+                  </div>
+                ))}
+                <div>
+                  <dt>Saldure beach</dt>
+                  <dd>{describe.beachDistance()}</dd>
+                </div>
+              </dl>
+              <p className="mt-4">
+                {facts.distances.routeNote.value}.{" "}
+                <Link href="/location" className="link">
+                  Map and nearby places
+                </Link>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {testimonials.length > 0 ? (
+        <section className="section">
+          <div className="shell">
+            <div className="split">
+              <h2 className="type-display" style={{ fontSize: "var(--step-2)" }}>
+                Guests
+              </h2>
+              <div className="measure space-y-6">
+                {testimonials.map((t) => (
+                  <figure key={t.quote} style={{ margin: 0 }}>
+                    <blockquote style={{ margin: 0 }}>{t.quote}</blockquote>
+                    <figcaption className="muted mt-2 text-fine">
+                      {t.name}
+                      {t.detail ? `, ${t.detail}` : ""}
+                    </figcaption>
+                  </figure>
+                ))}
               </div>
-            ))}
+            </div>
           </div>
-          <p className="measure mt-8">{identity.supporting}</p>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
-      <section className="section bg-bone-deep">
+      <section className="section">
         <div className="shell">
-          <h2 className="type-display" style={{ fontSize: "var(--step-2)" }}>
-            Who this villa is for
-          </h2>
-          <ul className="measure mt-10 space-y-4">
-            {identity.segments.map((segment) => (
-              <li
-                key={segment}
-                className="pl-4"
-                style={{ borderLeft: "2px solid var(--laterite)" }}
-              >
-                {segment}
-              </li>
-            ))}
-          </ul>
-          <p className="measure mt-8">
-            The pull is the same for all three:{" "}
-            <Link href="/pool-and-grounds" className="link">
-              {describe.ground()}
-            </Link>
-            , a private pool that&rsquo;s never shared with another
-            booking, and enough bedrooms and beds for{" "}
-            {facts.occupancy.max.value} people under one roof.
-          </p>
-        </div>
-      </section>
-
-      <section className="section bg-bone">
-        <div className="shell">
-          <h2 className="type-display" style={{ fontSize: "var(--step-2)" }}>
-            How booking works
-          </h2>
-          <p className="measure mt-6">{policy.confirmation.value.line}</p>
-          <p className="measure mt-4">
-            Cancel {policy.cancellation.value[0].noticeBeforeCheckIn} out and
-            you get a {policy.cancellation.value[0].refundPercent}% refund,
-            less a small processing fee. Closer to your dates, partial
-            refunds apply on a sliding scale — see the{" "}
-            <Link href="/tariff" className="link">
-              full rate card and cancellation policy
-            </Link>
-            , including weekday and weekend rates.
-          </p>
-        </div>
-      </section>
-
-      <section className="section bg-bone-deep">
-        <div className="shell">
-          <h2 className="type-display" style={{ fontSize: "var(--step-2)" }}>
-            Getting here from Mumbai and Pune
-          </h2>
-          <dl className="grid gap-6 sm:grid-cols-2 mt-10">
-            {facts.distances.driveTimes.value.map((drive) => (
-              <div key={drive.from} className="hairline p-6">
-                <dt className="label with-icon"><Car className="icon" aria-hidden="true" />{drive.from}</dt>
-                <dd
-                  className="type-display mt-2"
-                  style={{ fontSize: "var(--step-1)" }}
-                >
-                  {drive.duration}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <p className="measure mt-6">
-            {facts.distances.routeNote.value}. Full drive-time and directions
-            on the{" "}
-            <Link href="/location" className="link">
-              location page
-            </Link>
-            .
-          </p>
-        </div>
-      </section>
-
-      <section className="section bg-bone">
-        <div className="shell">
-          <h2 className="type-display" style={{ fontSize: "var(--step-2)" }}>
-            A closer look
-          </h2>
-          <div className="grid gap-6 sm:grid-cols-2 mt-10">
-            {TEASER_SHOTS.map((shot) => (
-              <Link
-                key={shot.caption}
-                href={shot.href}
-                className="zoom-frame"
-                style={{
-                  aspectRatio: "4 / 3",
-                  position: "relative",
-                  display: "block",
-                  overflow: "hidden",
-                  borderRadius: "var(--radius)",
-                }}
-              >
-                <Photo id={shot.photo} sizes="(min-width: 640px) 50vw, 100vw" />
-              </Link>
-            ))}
-          </div>
-          <p className="mt-8">
-            <Link href="/gallery" className="link">
-              <span className="with-icon">
-                See the full gallery
-                <ArrowRight className="icon arrow" aria-hidden="true" />
-              </span>
-            </Link>
-          </p>
-        </div>
-      </section>
-
-      <section className="section bg-bone-deep">
-        <div className="shell">
-          <h2 className="type-display" style={{ fontSize: "var(--step-2)" }}>
-            What guests say
-          </h2>
-          <div className="hairline mt-10 p-6">
-            <p className="measure">
-              No reviews yet — the villa is in its finishing stages.
-              {launchOffer ? (
-                <>
-                  {" "}
-                  We&rsquo;re taking bookings for our first season at{" "}
-                  {launchOffer}.
-                </>
-              ) : (
-                " Testimonials will appear here once guests have stayed."
-              )}
-            </p>
+          <div className="split">
+            <h2 className="type-display" style={{ fontSize: "var(--step-2)" }}>
+              Booking
+            </h2>
+            <div className="measure">
+              <p>{confirmation.line}</p>
+              <p className="mt-4">
+                Cancel {firstTier.noticeBeforeCheckIn} before check-in and the
+                advance is refunded
+                {feeFirstTier ? `, less a ${feeFirstTier} processing fee` : ""}.
+                Closer to your dates the refund is smaller. Weekday, weekend and
+                peak rates, and the full policy, are on the{" "}
+                <Link href="/tariff" className="link">
+                  tariff page
+                </Link>
+                {launchOffer ? `; the rates there are already ${launchOffer}` : ""}.
+              </p>
+              {callback ? <p className="mt-4">{callback.confirmationLine}</p> : null}
+              <p className="mt-6 flex flex-wrap gap-3">
+                <EnquireLink href={enquiryHref} className="btn btn-solid">
+                  <MessageSquare className="icon" aria-hidden="true" />
+                  Send an enquiry
+                </EnquireLink>
+                {phone ? (
+                  <a href={`tel:${phone}`} className="btn btn-outline">
+                    <Phone className="icon" aria-hidden="true" />
+                    {formatPhone(phone)}
+                  </a>
+                ) : null}
+              </p>
+              <p className="mt-4">
+                <Link href="/faq" className="link">
+                  Common questions
+                </Link>
+              </p>
+            </div>
           </div>
         </div>
       </section>
-
-      <section className="section bg-bone">
-        <div className="shell">
-          <h2 className="type-display" style={{ fontSize: "var(--step-2)" }}>
-            Straight answers
-          </h2>
-          <div className="grid gap-8 mt-10">
-            {faq.slice(0, 5).map((item) => (
-              <div key={item.question} className="hairline p-6">
-                <h3
-                  className="type-display"
-                  style={{ fontSize: "var(--step-0)" }}
-                >
-                  {item.question}
-                </h3>
-                <p className="measure mt-3">{item.answer}</p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-8">
-            <Link href="/faq" className="link">
-              <span className="with-icon">
-                See all FAQs
-                <ArrowRight className="icon arrow" aria-hidden="true" />
-              </span>
-            </Link>
-          </p>
-        </div>
-      </section>
-
     </main>
   );
 }

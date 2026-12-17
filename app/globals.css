@@ -45,8 +45,8 @@
   --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.9rem);
   --step-0: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
   --step-1: clamp(1.35rem, 1.2rem + 0.7vw, 1.75rem);
-  --step-2: clamp(1.8rem, 1.5rem + 1.4vw, 2.75rem);
-  --step-3: clamp(2.4rem, 1.9rem + 2.4vw, 4.25rem);
+  --step-2: clamp(1.6rem, 1.4rem + 1vw, 2.25rem);
+  --step-3: clamp(2rem, 1.6rem + 2vw, 3.25rem);
 
   --leading-heading: 1.05;
   --leading-copy: 1.6;
@@ -61,51 +61,39 @@
   /* --- Layout ------------------------------------------------------------ */
   --shell: 1180px;
   --gutter: clamp(1.25rem, 5vw, 2.5rem);
-  --section-space: clamp(4rem, 10vw, 8rem);
+  --section-space: clamp(3rem, 7vw, 5.5rem);
   /* Almost square. Cut stone and plaster, not a rounded app card. */
   --radius: 2px;
 
-  /* --- The signature ----------------------------------------------------
-     One horizon, one height, all eight pages. Changing --horizon here moves
-     it everywhere at once, which is the entire point of the device. */
-  --band-ratio: 16 / 9;
-  --horizon: 62%;
+  /* One easing for everything that moves: fast start, soft landing. The
+     stock `ease-out` keyword is too gentle to feel responsive. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Page photo: a plain crop, no overlays. */
+  --hero-ratio: 4 / 3;
 }
 
-/* The band goes cinematic once there is width for it. The horizon stays at
-   62% regardless, so the walk between pages is unbroken.
-
-   Mobile is 16:9 rather than something squarer because aspect-ratio is
-   width/height: a SMALLER ratio makes the band DEEPER. At 360px, 16:9 is 203px
-   tall and 4:3 would be 270px. The band has to stay under about a third of the
-   first screen or the page title falls below the fold, which breaks the rule
-   that the title sits below the band and is read straight after it. */
 @media (min-width: 48rem) {
   :root {
-    --band-ratio: 21 / 9;
+    --hero-ratio: 2 / 1;
   }
 }
 
-/* Header heights. Full = top of page, compact = after scrolling (SiteHeader.tsx).
-   Anchors clear the compact bar via scroll-padding-top below. */
+/* Header: one row at every width, fixed height, no shrink-on-scroll. */
 :root {
-  --header-full: 4.5rem;
-  --header-compact: 3.5rem;
-  --logo-full: 3.5rem;
-  --logo-compact: 2.75rem;
+  --header-h: 3.75rem;
+  --logo-size: 2.5rem;
 }
 
 @media (min-width: 80rem) {
   :root {
-    --header-full: 6.875rem;
-    --header-compact: 4.75rem;
-    --logo-full: 5.5rem;
-    --logo-compact: 4rem;
+    --header-h: 4.5rem;
+    --logo-size: 3rem;
   }
 }
 
 html {
-  scroll-padding-top: calc(var(--header-compact) + 1rem);
+  scroll-padding-top: calc(var(--header-h) + 1rem);
 }
 
 @theme inline {
@@ -171,10 +159,11 @@ html {
     /* wght is left to font-weight on purpose. Putting it in
        font-variation-settings overrides font-weight and breaks every weight
        utility on the site. See app/fonts.ts. */
-    font-variation-settings: "SOFT" 40, "WONK" 0, "opsz" 24;
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    font-optical-sizing: auto;
     font-weight: 600;
     line-height: var(--leading-heading);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
     color: var(--canopy);
     text-wrap: balance;
   }
@@ -223,30 +212,21 @@ html {
 
   /* --- Type -------------------------------------------------------------- */
 
-  /* Display face, headings only, never body copy. SOFT/WONK/opsz ride on
-     custom properties so .type-display-lg can move them without restating the
-     whole font-variation-settings declaration. */
+  /* Display face, headings only, never body copy. Optical size follows the
+     rendered size on its own, so large headings are not forced into the
+     decorative cut. */
   .type-display {
-    --fr-soft: 40;
-    --fr-wonk: 0;
-    --fr-opsz: 24;
     font-family: var(--font-fraunces), Georgia, "Times New Roman", serif;
-    font-variation-settings:
-      "SOFT" var(--fr-soft),
-      "WONK" var(--fr-wonk),
-      "opsz" var(--fr-opsz);
+    font-variation-settings: "SOFT" 0, "WONK" 0;
+    font-optical-sizing: auto;
     font-weight: 600;
     line-height: var(--leading-heading);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
     color: var(--canopy);
   }
 
-  /* Apply alongside .type-display at step 2 and above. WONK unlocks the wonky
-     alternates and opsz opens the letterforms up — at 16px that reads as a
-     defect, at 44px it reads as warmth, which is why it is opt-in by size. */
+  /* Kept so existing markup still works; a page title is just a bit lighter. */
   .type-display-lg {
-    --fr-wonk: 1;
-    --fr-opsz: 72;
     font-weight: 500;
   }
 
@@ -298,7 +278,6 @@ html {
     width: 1.15em;
     height: 1.15em;
     stroke-width: 1.5;
-    transition: transform 200ms ease-out;
   }
 
   .with-icon {
@@ -307,46 +286,14 @@ html {
     gap: 0.5em;
   }
 
-  /* Fact cards: the icon gives a small nod when the card is hovered. */
-  .hairline {
-    transition: border-color 200ms linear;
-  }
-
-  .hairline:hover {
-    border-color: color-mix(in srgb, var(--canopy) 45%, transparent);
-  }
-
-  .hairline:hover .icon {
-    transform: translateY(-2px) rotate(-6deg);
-  }
-
-  /* Trailing arrow on links and buttons that go somewhere. Slides on hover. */
-  .arrow {
-    transition: transform 200ms ease-out;
-  }
-
-  a:hover > .arrow,
-  button:hover > .arrow {
-    transform: translateX(3px);
-  }
-
-  /* Picture tiles that are links: slow zoom inside a fixed frame, with a
-     hairline that darkens. The frame never moves, so nothing reflows. */
+  /* Picture tiles that are links: nothing moves, the hairline darkens. */
   .zoom-frame {
     border: 1px solid transparent;
-    transition: border-color 200ms linear;
-  }
-
-  .zoom-frame img {
-    transition: transform 700ms ease-out;
+    transition: border-color 150ms linear;
   }
 
   .zoom-frame:hover {
     border-color: var(--canopy);
-  }
-
-  .zoom-frame:hover img {
-    transform: scale(1.05);
   }
 
   /* Visited is deliberately identical. On an eight-page marketing site a
@@ -378,12 +325,12 @@ html {
       background-color 150ms linear,
       border-color 150ms linear,
       color 150ms linear,
-      transform 120ms ease-out;
+      transform 160ms var(--ease-out);
   }
 
   /* Press feedback: a button visibly gives under the finger. */
   .btn:active:not(:disabled) {
-    transform: translateY(1px) scale(0.985);
+    transform: scale(0.97);
   }
 
   .btn-solid {
@@ -520,173 +467,72 @@ html {
     stroke-linejoin: round;
   }
 
-  /* --- Water line under the pool heading --------------------------------- */
-  .ripple {
-    display: block;
-    width: 7rem;
-    height: 10px;
-    margin-top: 0.75rem;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='10' viewBox='0 0 28 10'%3E%3Cpath d='M0 5 Q7 0 14 5 T28 5' fill='none' stroke='%232E7C8F' stroke-width='1.5'/%3E%3C/svg%3E")
-      repeat-x;
-  }
-
-  /* --- Sticky enquiry bar: a slow ring on the main action ---------------- */
-  .pulse-ring {
-    position: relative;
-  }
-
-  .pulse-ring::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border-radius: var(--radius);
-    border: 2px solid var(--alphonso);
-    opacity: 0;
-    pointer-events: none;
-  }
-
   /* --- Nav link (desktop flat nav, Header.tsx) --------------------------- */
 
-  /* --- Site header ------------------------------------------------------ */
-
-  /* Fixed, with a spacer of the full height in the flow (SiteHeader.tsx), so
-     the bar can shrink on scroll without the page moving under the reader.
+  /* --- Site header ------------------------------------------------------
+     Sticky, one row, one height at every width. Nothing shrinks on scroll.
      No transform/filter/backdrop-filter here: the nav drawer inside is
      position: fixed and must stay relative to the viewport. */
   .site-header {
-    position: fixed;
-    inset: 0 0 auto;
+    position: sticky;
+    top: 0;
     z-index: 35;
-    height: var(--header-full);
+    height: var(--header-h);
     background-color: var(--bone);
     border-bottom: 1px solid var(--hairline);
-    transition: height 200ms ease-out;
   }
 
-  .site-header[data-compact="true"] {
-    height: var(--header-compact);
-  }
-
-  .header-spacer {
-    height: var(--header-full);
-  }
-
-  /* Below 1280px: one row — logo, name, then Enquire + hamburger on the right. */
   .header-grid {
     height: 100%;
-    transition: row-gap 200ms ease-out;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    grid-template-areas: "logo name cta";
+    display: flex;
     align-items: center;
-    column-gap: 0.75rem;
+    gap: 0.75rem;
   }
 
   .header-logo {
-    grid-area: logo;
     display: block;
     line-height: 0;
+    flex: none;
   }
 
-  /* max-width: none — the global img { max-width: 100% } would resolve against
+  /* max-width: none: the global img { max-width: 100% } would resolve against
      this auto-sized column and collapse the logo to nothing. */
   .header-logo img {
     max-width: none;
-    width: var(--logo-full);
-    height: var(--logo-full);
-    transition:
-      width 200ms ease-out,
-      height 200ms ease-out;
+    width: var(--logo-size);
+    height: var(--logo-size);
   }
 
-  .site-header[data-compact="true"] .header-logo img {
-    width: var(--logo-compact);
-    height: var(--logo-compact);
-  }
-
-  /* The name fades and folds away as the bar shrinks, in step with the
-     header's own 200ms height transition, instead of vanishing. max-height
-     lets the two-row layout close up smoothly at 1280px+; overflow: hidden
-     is what makes that clip, so the bottom padding holds the descenders (g, y)
-     inside the box — Fraunces' tails reach well below the line box. The cap
-     is generous so it only ever bites during the collapse.
-     visibility waits out the fade, then drops it from the tab order. */
   .header-name {
-    grid-area: name;
     font-size: var(--step-0);
     line-height: 1.2;
-    padding-bottom: 0.15em;
     text-decoration: none;
-    text-wrap: balance;
-    max-height: 4rem;
-    overflow: hidden;
-    transition:
-      opacity 200ms ease-out,
-      max-height 200ms ease-out,
-      padding-bottom 200ms ease-out,
-      visibility 0s;
+    white-space: nowrap;
   }
 
   @media (min-width: 48rem) {
     .header-name {
       font-size: var(--step-1);
-      white-space: nowrap;
     }
   }
 
-  .site-header[data-compact="true"] .header-name {
-    opacity: 0;
-    max-height: 0;
-    padding-bottom: 0;
-    visibility: hidden;
-    transition:
-      opacity 200ms ease-out,
-      max-height 200ms ease-out,
-      padding-bottom 200ms ease-out,
-      visibility 0s 200ms;
-  }
-
+  /* Links sit right, next to the button. */
   .header-nav {
-    grid-area: nav;
+    margin-left: auto;
     align-items: center;
-    column-gap: 1rem;
+    column-gap: 1.25rem;
   }
 
   .header-cta {
-    grid-area: cta;
+    margin-left: auto;
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    justify-self: end;
   }
 
-  /* 1280px+: the logo spans two rows, name over links, and the Enquire button
-     is centred against both. Scrolled, it collapses to one row. */
   @media (min-width: 80rem) {
-    .header-grid {
-      grid-template-areas:
-        "logo name cta"
-        "logo nav cta";
-      grid-template-rows: auto auto;
-      row-gap: 0.375rem;
-      align-content: center;
-      column-gap: 1rem;
-    }
-
-    .header-name {
-      font-size: var(--step-2);
-      align-self: end;
-    }
-
-    .header-nav {
-      align-self: start;
-    }
-
-    /* Scrolled: the name row folds to nothing and the gap with it, leaving
-       the links centred beside the logo. Same grid throughout, so the change
-       animates instead of jumping between two layouts. */
-    .site-header[data-compact="true"] .header-grid {
-      row-gap: 0;
+    .header-cta {
+      margin-left: 0;
     }
   }
 
@@ -716,15 +562,17 @@ html {
     bottom: 0.55rem;
     height: 2px;
     background-color: var(--laterite);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 250ms ease-out;
+    opacity: 0;
   }
 
   .nav-link:hover::after,
   .nav-link:focus-visible::after,
   .nav-link[aria-current="page"]::after {
-    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  .nav-link[aria-current="page"]::after {
+    background-color: var(--canopy);
   }
 
   /* --- Mobile nav drawer (MobileNav.tsx) -----------------------------------
@@ -746,7 +594,7 @@ html {
     background-color: rgb(0 0 0 / 50%);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 220ms ease-out;
+    transition: opacity 200ms var(--ease-out);
     z-index: 40;
   }
 
@@ -768,7 +616,7 @@ html {
     color: var(--bone);
     border-radius: 0;
     transform: translateX(100%);
-    transition: transform 220ms ease-out;
+    transition: transform 240ms var(--ease-out);
     z-index: 50;
   }
 
@@ -806,251 +654,130 @@ html {
     padding: var(--gutter);
   }
 
-  /* --- The horizon band -------------------------------------------------- */
-
-  /* Full-bleed by being a top-level block, not by a 100vw margin trick — the
-     trick overflows by the scrollbar width on desktop. Page titles sit below
-     this, on bone. Never rounded, never scrimmed. */
-  .band {
+  /* --- Page photo and title ---------------------------------------------
+     A photo, then the title under it on the page ground. No overlays, no
+     chips on the picture. The photo is capped so the title is never pushed
+     below the first screen on a tall desktop window. */
+  .hero-photo {
     position: relative;
     width: 100%;
-    aspect-ratio: var(--band-ratio);
-    display: grid;
-    place-items: center;
-    padding-inline: var(--gutter);
+    aspect-ratio: var(--hero-ratio);
+    max-height: 68vh;
     overflow: hidden;
     background-color: var(--bone-deep);
-    border-block: 1px solid var(--canopy-soft);
   }
 
-  /* Key numbers for the page. Solid bone plaques with a hairline,
-     square-cornered — not pills, not glass, no scrim, so the sky stays
-     untouched. */
-  .band-wrap {
-    position: relative;
-  }
-
-  /* Phones: a row of plaques directly under the photo, so the picture itself
-     stays clear. Overlaid on the image from 768px up (see below). */
-  .band-facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
+  .hero-photo > .photo-caption {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
     margin: 0;
-    padding: 0.75rem var(--gutter) 0;
-    list-style: none;
+    padding-inline: var(--gutter);
+    color: var(--canopy-muted);
+    font-size: var(--step--1);
+    text-align: center;
   }
 
-  .band-fact {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.3rem 0.65rem;
-    background-color: var(--bone);
-    border: 1px solid var(--hairline);
+  /* A photo inside the page, at a fixed ratio, never rounded further. */
+  .frame {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--bone-deep);
     border-radius: var(--radius);
-    color: var(--canopy);
-    font-size: var(--step--1);
-    font-weight: 600;
-    line-height: 1.3;
+  }
+
+  /* Heading in the margin, text beside it. One column on phones. */
+  .split {
+    display: grid;
+    gap: 1rem 3rem;
   }
 
   @media (min-width: 48rem) {
-    /* A stacked column on the right of the photo, vertically centred, its
-       right edge on the same line as the page content (the .shell edge). The
-       top/bottom inset keeps it clear of the stock badge. */
-    .band-facts {
-      position: absolute;
-      inset-block: 0;
-      inset-inline: 0;
-      z-index: 1;
-      width: 100%;
-      max-width: var(--shell);
-      margin-inline: auto;
-      padding: 0 var(--gutter);
-      flex-direction: column;
-      flex-wrap: nowrap;
-      align-items: flex-end;
-      justify-content: center;
-      gap: 0.6rem;
-      pointer-events: none;
-    }
-
-    .band-fact {
-      padding: 0.45rem 0.9rem;
-      font-size: var(--step-0);
+    .split {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     }
   }
 
-  .band-caption {
+  /* Label on the left, value on the right, a thin rule between rows. For
+     things that really are a table: distances, sizes, hours. */
+  .rows {
     margin: 0;
-    max-width: 40ch;
-    color: var(--canopy-muted);
-    font-size: var(--step--1);
-    letter-spacing: 0.04em;
-    text-align: center;
-    text-wrap: balance;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--hairline);
   }
 
-  /* Build aid, styleguide only. Never rendered on a real page — its whole job
-     is to make the fixed 62% checkable by eye before eight pages depend on
-     it. */
-  .band-horizon {
-    position: absolute;
-    inset-inline: 0;
-    top: var(--horizon);
-    border-top: 1px dashed var(--canopy-soft);
-    pointer-events: none;
+  .rows > * {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--hairline);
   }
 
-  .band-horizon > span {
-    position: absolute;
-    top: 0.35rem;
-    right: var(--gutter);
+  .rows dt {
     color: var(--canopy-muted);
-    font-size: var(--step--1);
-    letter-spacing: 0.04em;
+  }
+
+  .rows dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 600;
+  }
+
+  /* Plain list of items: a thin rule above each, no bullets. */
+  .plain-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .plain-list > li {
+    padding-block: 0.65rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  /* Pages that are all text: sections divided by a rule, not by a stripe. */
+  .section + .section {
+    border-top: 1px solid var(--hairline);
   }
 }
 
 /* ===========================================================================
-   Motion — almost none.
+   Motion: almost none.
 
-   One orchestrated page load: the band settles, then the heading. Written as
-   opt-in under no-preference rather than disabled under reduce, so a
-   reduced-motion visitor gets the finished state on the first paint instead of
-   a zero-duration animation that can still flash.
+   Kept: the press on buttons, the menu drawer, link colour, the form tick and
+   spinner. Everything else (scroll reveals, hero zoom, pulsing button, water
+   line, staggers) was removed: it ran on every page view and told the visitor
+   nothing. Written as opt-in under no-preference so a reduced-motion visitor
+   gets the finished state on first paint.
    =========================================================================== */
 
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes settle {
-    from {
-      opacity: 0;
-      transform: translateY(4px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  .settle {
-    animation: settle 600ms ease-out both;
-  }
-
-  /* The heading, after the band has landed. */
-  .settle-next {
-    animation: settle 600ms ease-out 600ms both;
-  }
-
-  /* --- Everything below was added with the motion pass ------------------- */
-
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes drift {
-    from {
-      transform: scale(1.07) translate3d(1.5%, 0, 0);
-    }
-    to {
-      transform: scale(1) translate3d(0, 0, 0);
-    }
-  }
-
-  @keyframes ripple {
-    to {
-      background-position-x: 28px;
-    }
-  }
-
-  @keyframes ring {
-    0%,
-    70% {
-      opacity: 0;
-      transform: scale(1);
-    }
-    80% {
-      opacity: 0.9;
-    }
-    100% {
-      opacity: 0;
-      transform: scale(1.18, 1.5);
-    }
-  }
-
-  @keyframes draw {
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
-  @keyframes slide-in {
-    from {
-      opacity: 0;
-      transform: translateX(16px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  /* Band plaques arrive after the photo has landed, one by one. */
-  .band-fact {
-    animation: settle 600ms ease-out both;
-    animation-delay: calc(700ms + var(--i, 0) * 120ms);
-  }
-
-  /* Hero photo: a slow settle from slightly zoomed, 18s. Compositor-only. */
-  .band img {
-    animation: drift 18s ease-out both;
-  }
-
-  .ripple {
-    animation: ripple 2.4s linear infinite;
-  }
-
-  .pulse-ring::after {
-    animation: ring 4.5s ease-out 2s infinite;
-  }
-
   .tick-ring {
     stroke-dasharray: 100;
     stroke-dashoffset: 100;
-    animation: draw 500ms ease-out forwards;
+    animation: draw 500ms var(--ease-out) forwards;
   }
 
   .tick-check {
     stroke-dasharray: 30;
     stroke-dashoffset: 30;
-    animation: draw 350ms ease-out 450ms forwards;
-  }
-
-  /* Mobile drawer links arrive one after another once the panel is open. */
-  .nav-drawer[data-open="true"] .nav-drawer-link {
-    animation: slide-in 320ms ease-out both;
-    animation-delay: calc(120ms + var(--i, 0) * 45ms);
-  }
-
-  /* Scroll reveal — tagged by ScrollReveal.tsx, only for below-fold items. */
-  [data-reveal] {
-    transition:
-      opacity 550ms ease-out,
-      transform 550ms ease-out;
-    transition-delay: calc(var(--i, 0) * 80ms);
-  }
-
-  [data-reveal="out"] {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-
-  [data-reveal="in"] {
-    opacity: 1;
-    transform: none;
+    animation: draw 350ms var(--ease-out) 450ms forwards;
   }
 }
 

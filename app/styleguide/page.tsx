@@ -249,17 +249,12 @@ export default function StyleguidePage() {
   return (
     <main>
       {/* The signature, leading — because it leads on every real page too. */}
-      <div className="band settle">
-        <p className="band-caption">
-          HERO — pool with orchard behind, golden hour
-        </p>
-        <div className="band-horizon" aria-hidden="true">
-          <span>horizon · 62%</span>
-        </div>
+      <div className="hero-photo">
+        <p className="photo-caption">HERO: villa in its fields, daytime</p>
       </div>
 
       {/* Page title sits below the band, on bone. Never floated over it. */}
-      <header className="shell settle-next" style={{ paddingBlock: "3rem" }}>
+      <header className="shell " style={{ paddingBlock: "3rem" }}>
         <p className="label">Internal · not indexed · delete before launch</p>
         <h1
           className="type-display type-display-lg mt-3"

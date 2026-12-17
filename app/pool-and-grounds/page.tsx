@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { ArrowDownToLine, Clock, Ruler, ShieldCheck, Waves } from "lucide-react";
 import {
   describe,
   describePoolDepth,
@@ -11,7 +10,8 @@ import {
   pool,
 } from "@/content/property";
 import EnquireLink from "../components/EnquireLink";
-import HorizonBand from "../components/HorizonBand";
+import PageHero from "../components/PageHero";
+import Photo from "../components/Photo";
 
 /**
  * BRIEF §8, Pool & Grounds: dimensions and depth stated plainly, safety
@@ -25,105 +25,89 @@ export function generateMetadata(): Metadata {
 export default function PoolAndGroundsPage() {
   return (
     <main>
-      <HorizonBand
-        caption="POOL — wide shot showing the gazebo and fencing, golden hour"
-        photo="pool-wide"
-        facts={[
-          { icon: Ruler, text: describePoolSize() },
-          { icon: ArrowDownToLine, text: `${pool.depth.value.feet} ft deep` },
-          { icon: Waves, text: "Private pool" },
-        ]}
-      />
-
-      <header className="shell settle-next" style={{ paddingBlock: "3rem" }}>
-        <h1
-          className="type-display type-display-lg mt-3"
-          style={{ fontSize: "var(--step-3)" }}
-        >
-          The pool, the ground, the orchard
-        </h1>
-        <p className="measure mt-6">
-          {pool.summary.value}. {describe.ground()}. {describe.orchard()}.
+      <PageHero photo="pool-wide" title="The pool, the ground and the orchard">
+        <p>
+          {pool.summary.value}. {describe.groundSentence()}. {describe.orchard()}.
         </p>
-      </header>
+      </PageHero>
 
-      <section className="section bg-bone-deep">
+      <section className="section">
         <div className="shell">
-          <h2 className="type-display" style={{ fontSize: "var(--step-2)" }}>
-            The pool
-          </h2>
-          <span className="ripple" aria-hidden="true" />
-          {/* DESIGN.md Layout: two columns max, never more — three stats wrap 2+1. */}
-          <dl className="grid gap-6 sm:grid-cols-2 mt-10">
-            <div className="hairline p-6">
-              <dt className="label with-icon"><Ruler className="icon" aria-hidden="true" />Size</dt>
-              <dd className="mt-2">
-                <span className="type-display block" style={{ fontSize: "var(--step-1)" }}>
-                  {describePoolSize()}
-                </span>
-                <p className="muted mt-2 text-fine">
-                  18 × 17 feet — room for a dozen people without taking turns.
-                </p>
-              </dd>
-            </div>
-            <div className="hairline p-6">
-              <dt className="label with-icon"><ArrowDownToLine className="icon" aria-hidden="true" />Depth</dt>
-              <dd
-                className="type-display mt-2"
-                style={{ fontSize: "var(--step-1)" }}
-              >
-                {describePoolDepth()}
-              </dd>
-            </div>
-            <div className="hairline p-6">
-              <dt className="label with-icon"><Clock className="icon" aria-hidden="true" />Open</dt>
-              <dd
-                className="type-display mt-2"
-                style={{ fontSize: "var(--step-1)" }}
-              >
-                {pool.access.value.display}
-              </dd>
-            </div>
-          </dl>
+          <div className="split">
+            <h2 className="type-display" style={{ fontSize: "var(--step-2)" }}>
+              The pool
+            </h2>
+            <div className="measure">
+              <dl className="rows">
+                <div>
+                  <dt>Size</dt>
+                  <dd>{describePoolSize()}</dd>
+                </div>
+                <div>
+                  <dt>Depth</dt>
+                  <dd>{describePoolDepth()}</dd>
+                </div>
+                <div>
+                  <dt>Open</dt>
+                  <dd>{pool.access.value.display}</dd>
+                </div>
+              </dl>
 
-          <div className="hairline mt-10 p-6">
-            <p className="label with-icon"><ShieldCheck className="icon" aria-hidden="true" />Pool safety</p>
-            <p className="measure mt-3">{pool.disclosure.value}</p>
+              {/* Verbatim from BRIEF §3. Do not edit, shorten or reword. */}
+              <div
+                className="mt-8 p-5"
+                style={{ border: "1px solid var(--canopy)", borderRadius: "var(--radius)" }}
+              >
+                <h3 className="type-display" style={{ fontSize: "var(--step-1)" }}>
+                  Pool safety
+                </h3>
+                <p className="mt-2">{pool.disclosure.value}</p>
+              </div>
+            </div>
+          </div>
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            <div className="frame" style={{ aspectRatio: "3 / 2" }}>
+              <Photo id="pool-loungers" sizes="(min-width: 768px) 50vw, 100vw" priority={false} />
+            </div>
+            <div className="frame" style={{ aspectRatio: "3 / 2" }}>
+              <Photo id="terrace-seating" sizes="(min-width: 768px) 50vw, 100vw" />
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="section bg-bone">
+      <section className="section">
         <div className="shell">
-          <h2 className="type-display" style={{ fontSize: "var(--step-2)" }}>
-            Ground
-          </h2>
-          <p className="measure mt-6">{describe.ground()}.</p>
+          <div className="split">
+            <h2 className="type-display" style={{ fontSize: "var(--step-2)" }}>
+              Ground and orchard
+            </h2>
+            <p className="measure">
+              {describe.groundSentence()}. The orchard has {describe.orchard()};{" "}
+              {facts.orchard.value.season.toLowerCase()}.
+            </p>
+          </div>
+          <div className="frame mt-8" style={{ aspectRatio: "16 / 9" }}>
+            <Photo id="aerial-fields" sizes="(min-width: 1180px) 1100px, 100vw" />
+          </div>
         </div>
       </section>
 
-      <section className="section bg-bone-deep">
+      <section className="section">
         <div className="shell">
-          <h2 className="type-display" style={{ fontSize: "var(--step-2)" }}>
-            Orchard
-          </h2>
-          <p className="measure mt-6">
-            {describe.orchard()} — {facts.orchard.value.season}.
-          </p>
-        </div>
-      </section>
-
-      <section className="section bg-bone">
-        <div className="shell">
-          <h2 className="type-display" style={{ fontSize: "var(--step-2)" }}>
-            Weddings and functions
-          </h2>
-          <p className="measure mt-6">{describe.weddingLine()}</p>
-          <p className="mt-6">
-            <EnquireLink href={enquiryHref} className="btn btn-solid">
-              Ask about a wedding
-            </EnquireLink>
-          </p>
+          <div className="split">
+            <h2 className="type-display" style={{ fontSize: "var(--step-2)" }}>
+              Weddings and functions
+            </h2>
+            <div className="measure">
+              <p>{describe.weddingLine()}</p>
+              <p className="mt-6">
+                <EnquireLink href={enquiryHref} className="btn btn-solid">
+                  Ask about a wedding
+                </EnquireLink>
+              </p>
+            </div>
+          </div>
         </div>
       </section>
     </main>

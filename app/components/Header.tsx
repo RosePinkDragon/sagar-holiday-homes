@@ -3,7 +3,6 @@ import { brand, enquiryHref, identity, navRoutes } from "@/content/property";
 import EnquireLink from "./EnquireLink";
 import MobileNav from "./MobileNav";
 import NavLinks from "./NavLinks";
-import SiteHeader from "./SiteHeader";
 
 /**
  * `navRoutes` (content/property.ts) is plain path strings with no display name
@@ -23,22 +22,19 @@ const NAV_LABELS: Record<string, string> = {
 };
 
 /**
- * Two states, one set of elements (so there is only ever one nav in the
- * accessibility tree), switched by `data-compact` on the <header> — see
- * SiteHeader and the `.header-*` rules in globals.css:
+ * One row at every width, sticky, fixed height:
  *
- *   top of page, 1280px+   [logo] Sagar Holiday Home        [ Enquire ]
- *                          [    ] Home  Villa  Pool …
- *   scrolled               [logo] Home  Villa  Pool …        [ Enquire ]
+ *   1280px+   [logo] Sagar Holiday Home      Home Villa Pool …  [ Enquire ]
+ *   below     [logo] Sagar Holiday Home                [ Enquire ] [ menu ]
  *
- * Below 1280px there is no link row: the nav is the hamburger + drawer, so
- * both states are a single row (the name drops out once scrolled).
+ * Below 1280px the links live in the drawer (MobileNav). The 1280 break is
+ * deliberate: 8 links plus the name do not fit on one row any earlier.
  */
 export default function Header() {
   const navItems = navRoutes.map((route) => ({ route, label: NAV_LABELS[route] ?? route }));
 
   return (
-    <SiteHeader>
+    <header className="site-header">
       <div className="shell header-grid">
         <Link href="/" className="header-logo" aria-label={identity.name}>
           {/* A static export serves public/ as-is, so next/image adds nothing here. */}
@@ -66,6 +62,6 @@ export default function Header() {
           <MobileNav items={navItems} />
         </div>
       </div>
-    </SiteHeader>
+    </header>
   );
 }
